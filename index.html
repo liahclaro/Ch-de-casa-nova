@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chá de Casa Nova – Ana</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream:   #F7F4EF;
+    --sand:    #E8E0D4;
+    --stone:   #C4B9A8;
+    --charcoal:#2C2C2C;
+    --warm:    #8B7355;
+    --gold:    #C9A96E;
+  }
+
+  body {
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+  }
+
+  /* ── SCENE ── */
+  .scene {
+    width: 380px;
+    min-height: 620px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  /* ── DOOR WRAPPER ── */
+  .door-wrap {
+    width: 200px;
+    height: 260px;
+    position: relative;
+    margin-top: 40px;
+    perspective: 800px;
+  }
+
+  /* Frame */
+  .door-frame {
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--charcoal);
+    border-radius: 50% 50% 0 0 / 14% 14% 0 0;
+    background: var(--sand);
+  }
+
+  /* Light behind door */
+  .door-glow {
+    position: absolute;
+    inset: 3px;
+    border-radius: 48% 48% 0 0 / 12% 12% 0 0;
+    background: radial-gradient(ellipse at 50% 60%, #fff8e8 0%, #f0e6c8 60%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  /* Door panel */
+  .door-panel {
+    position: absolute;
+    top: 3px; left: 3px;
+    width: calc(100% - 6px);
+    height: calc(100% - 3px);
+    border-radius: 48% 48% 0 0 / 12% 12% 0 0;
+    background: var(--charcoal);
+    transform-origin: left center;
+    transform: rotateY(0deg);
+    transition: transform 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+  }
+
+  /* Door detail lines */
+  .door-panel::before {
+    content: '';
+    position: absolute;
+    top: 18px; left: 18px; right: 18px;
+    height: 70px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 40% 40% 0 0 / 15% 15% 0 0;
+  }
+  .door-panel::after {
+    content: '';
+    position: absolute;
+    top: 110px; left: 18px; right: 18px; bottom: 14px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 4px;
+  }
+
+  /* Knob */
+  .door-knob {
+    position: absolute;
+    right: 22px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 0 2px rgba(201,169,110,0.3);
+    transform: translateY(-50%);
+    cursor: pointer;
+    transition: box-shadow 0.3s;
+  }
+  .door-knob:hover {
+    box-shadow: 0 0 0 4px rgba(201,169,110,0.4);
+  }
+
+  /* Steps */
+  .door-steps {
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .step {
+    background: var(--sand);
+    border: 1.5px solid var(--stone);
+    border-radius: 2px;
+  }
+  .step:nth-child(1) { width: 230px; height: 10px; }
+  .step:nth-child(2) { width: 200px; height: 10px; }
+
+  /* ── OPEN STATE ── */
+  .scene.open .door-panel { transform: rotateY(-85deg); }
+  .scene.open .door-glow  { opacity: 1; }
+
+  /* ── CONTENT (fades in after door opens) ── */
+  .content {
+    margin-top: 56px;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 1s ease 1.2s, transform 1s ease 1.2s;
+    padding: 0 24px 40px;
+    width: 100%;
+  }
+  .scene.open .content {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .label {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--warm);
+    margin-bottom: 10px;
+  }
+
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: var(--charcoal);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .title em {
+    font-style: italic;
+    color: var(--warm);
+  }
+
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    margin: 18px auto;
+  }
+
+  .verse {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--charcoal);
+    line-height: 1.65;
+    max-width: 280px;
+    margin: 0 auto 6px;
+  }
+  .verse-ref {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--stone);
+    text-transform: uppercase;
+  }
+
+  .divider2 {
+    width: 1px;
+    height: 30px;
+    background: var(--sand);
+    margin: 20px auto;
+  }
+
+  .info-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 6px;
+  }
+
+  .confirm-box {
+    background: var(--charcoal);
+    color: var(--cream);
+    border-radius: 6px;
+    padding: 14px 28px;
+    display: inline-block;
+    margin-top: 4px;
+  }
+  .confirm-box p {
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--stone);
+    margin-bottom: 4px;
+  }
+  .confirm-box a {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 300;
+    color: var(--gold);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── TAP HINT ── */
+  .tap-hint {
+    position: absolute;
+    bottom: -56px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--stone);
+    white-space: nowrap;
+    animation: pulse 2s ease-in-out infinite;
+    cursor: pointer;
+  }
+  .scene.open .tap-hint { display: none; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50%       { opacity: 1; }
+  }
+
+  /* ── AUTO OPEN ── */
+  @media (prefers-reduced-motion: no-preference) {}
+</style>
+</head>
+<body>
+
+<div class="scene" id="scene">
+
+  <div class="door-wrap" id="doorWrap">
+    <div class="door-frame">
+      <div class="door-glow"></div>
+      <div class="door-panel">
+        <div class="door-knob" id="knob"></div>
+      </div>
+    </div>
+    <div class="door-steps">
+      <div class="step"></div>
+      <div class="step"></div>
+    </div>
+    <div class="tap-hint" id="hint">toque para abrir ✦</div>
+  </div>
+
+  <div class="content">
+    <p class="label">você está convidado</p>
+    <h1 class="title">Chá de<br><em>Casa Nova</em></h1>
+    <div class="divider"></div>
+
+    <p class="verse">
+      "Com sabedoria se constrói a casa,<br>
+      e com discernimento ela se consolida."
+    </p>
+    <p class="verse-ref">Provérbios 24:3</p>
+
+    <div class="divider2"></div>
+
+    <p class="info-label">Data e local</p>
+    <p class="verse" style="font-style:normal; font-size:14px; color: var(--warm); margin-bottom:18px;">
+      A combinar após confirmação 🏠
+    </p>
+
+    <p class="info-label">Confirme sua presença</p>
+    <div class="confirm-box">
+      <p>fale com Ana</p>
+      <a href="https://wa.me/5522992227950?text=Ol%C3%A1%20Ana!%20Quero%20confirmar%20presen%C3%A7a%20no%20Ch%C3%A1%20de%20Casa%20Nova%20%F0%9F%8F%A0"
+         target="_blank">(22) 99222-7950</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const scene = document.getElementById('scene');
+  const doorWrap = document.getElementById('doorWrap');
+  const knob = document.getElementById('knob');
+
+  function openDoor() {
+    scene.classList.add('open');
+  }
+
+  doorWrap.addEventListener('click', openDoor);
+  knob.addEventListener('click', e => { e.stopPropagation(); openDoor(); });
+
+  // Auto-open after 3s if user hasn't tapped
+  setTimeout(() => {
+    if (!scene.classList.contains('open')) openDoor();
+  }, 3000);
+</script>
+</body>
+</html>
